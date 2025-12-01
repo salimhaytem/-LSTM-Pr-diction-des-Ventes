@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Smart Sales Predictor - Prédisez vos ventes avec l'IA">
+    <title>Smart Sales Predictor - Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 3v18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        <path d="M7 14l4-4 4 4 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <circle cx="7" cy="14" r="1.5" fill="currentColor" />
+                        <circle cx="11" cy="10" r="1.5" fill="currentColor" />
+                        <circle cx="15" cy="14" r="1.5" fill="currentColor" />
+                        <circle cx="21" cy="8" r="1.5" fill="currentColor" />
+                    </svg>
+                    <h1>Smart Sales Predictor</h1>
+                </div>
+                <div class="header-subtitle">Prédisez vos ventes avec l'intelligence artificielle</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Data Info Section -->
+            <section class="info-section">
+                <div class="card glass-card">
+                    <h2 class="section-title">📊 Données chargées</h2>
+                    <div class="file-info"
+                        style="display: flex; background: transparent; padding: 0; margin-bottom: 1rem;">
+                        <div class="file-name" id="fileName">Chargement des données...</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Filters Section -->
+            <section class="filter-section" id="filterSection" style="display: none;">
+                <div class="card glass-card">
+                    <h2 class="section-title">🌪️ Filtres</h2>
+                    <div class="filters-grid">
+                        <div class="filter-group">
+                            <label for="startDate">Date début</label>
+                            <input type="date" id="startDate" class="form-input">
+                        </div>
+                        <div class="filter-group">
+                            <label for="endDate">Date fin</label>
+                            <input type="date" id="endDate" class="form-input">
+                        </div>
+                        <div class="filter-group">
+                            <label for="regionFilter">Région</label>
+                            <select id="regionFilter" class="form-select">
+                                <option value="all">Toutes les régions</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="productFilter">Produit</label>
+                            <select id="productFilter" class="form-select">
+                                <option value="all">Tous les produits</option>
+                            </select>
+                        </div>
+                        <div class="filter-group" style="display: flex; align-items: flex-end;">
+                            <button id="resetFiltersBtn" class="btn btn-secondary"
+                                style="width: 100%;">Réinitialiser</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stats Section -->
+            <section class="stats-section" id="statsSection" style="display: none;">
+                <div class="stats-grid">
+                    <div class="stat-card glass-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-content">
+                            <div class="stat-label">Total de lignes</div>
+                            <div class="stat-value" id="statTotalRows">-</div>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-card">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-content">
+                            <div class="stat-label">Ventes moyennes</div>
+                            <div class="stat-value" id="statMean">-</div>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-card">
+                        <div class="stat-icon">🎯</div>
+                        <div class="stat-content">
+                            <div class="stat-label">Ventes max</div>
+                            <div class="stat-value" id="statMax">-</div>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-card">
+                        <div class="stat-icon">📅</div>
+                        <div class="stat-content">
+                            <div class="stat-label">Période</div>
+                            <div class="stat-value stat-value-sm" id="statPeriod">-</div>
+                        </div>
+                    </div>
+                    <!-- New Advanced KPIs -->
+                    <div class="stat-card glass-card">
+                        <div class="stat-icon">🚀</div>
+                        <div class="stat-content">
+                            <div class="stat-label">Croissance (vs M-1)</div>
+                            <div class="stat-value" id="statGrowth">-</div>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-card">
+                        <div class="stat-icon">🏆</div>
+                        <div class="stat-content">
+                            <div class="stat-label">Meilleur Jour</div>
+                            <div class="stat-value" id="statBestDay">-</div>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-card">
+                        <div class="stat-icon">🛒</div>
+                        <div class="stat-content">
+                            <div class="stat-label">Panier Moyen</div>
+                            <div class="stat-value" id="statAvgBasket">-</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Data Preview Section -->
+            <section class="preview-section" id="previewSection" style="display: none;">
+                <div class="card glass-card">
+                    <h2 class="section-title">👀 Aperçu des données</h2>
+                    <div class="table-container">
+                        <table class="data-table" id="dataTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Produit</th>
+                                    <th>Région</th>
+                                    <th>Ventes</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dataTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Visualizations Section -->
+            <section class="viz-section" id="vizSection" style="display: none;">
+                <div class="viz-grid">
+                    <div class="card glass-card">
+                        <h2 class="section-title">📈 Évolution des ventes</h2>
+                        <div class="chart-container">
+                            <canvas id="salesChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card glass-card">
+                        <h2 class="section-title">🌙 Saisonnalité mensuelle</h2>
+                        <div class="chart-container">
+                            <canvas id="seasonalityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Category Analysis Section -->
+            <section class="category-section" id="categorySection" style="display: none;">
+                <div class="viz-grid three-cols">
+                    <div class="card glass-card">
+                        <h2 class="section-title">🌍 Par Région</h2>
+                        <div class="chart-container">
+                            <canvas id="regionChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card glass-card">
+                        <h2 class="section-title">🏆 Top Produits</h2>
+                        <div class="chart-container">
+                            <canvas id="productChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card glass-card">
+                        <h2 class="section-title">📅 Jours Performants</h2>
+                        <div class="chart-container">
+                            <canvas id="dayChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Prediction Section -->
+            <section class="prediction-section" id="predictionSection" style="display: none;">
+                <div class="card glass-card">
+                    <h2 class="section-title">🔮 Prédictions</h2>
+
+                    <div class="prediction-controls">
+                        <div class="form-group">
+                            <label for="methodSelect">Méthode de prédiction</label>
+                            <select id="methodSelect" class="form-select">
+                                <option value="prophet">Prophet (Rapide)</option>
+                                <option value="lstm">LSTM (Précis)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="periodsInput">Nombre de jours à prévoir</label>
+                            <input type="number" id="periodsInput" class="form-input" value="30" min="1" max="365">
+                        </div>
+
+                        <div class="form-group" id="lookbackGroup" style="display: none;">
+                            <label for="lookbackInput">Lookback (LSTM)</label>
+                            <input type="number" id="lookbackInput" class="form-input" value="30" min="7" max="90">
+                        </div>
+
+                        <button class="btn btn-primary btn-large" id="predictBtn">
+                            <span class="btn-text">Lancer la prédiction</span>
+                            <span class="btn-loading" style="display: none;">
+                                <div class="spinner-sm"></div>
+                                Calcul en cours...
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <div class="card glass-card">
+                    <h2 class="section-title">📊 Résultats de prédiction</h2>
+                    <div class="chart-container">
+                        <canvas id="predictionChart"></canvas>
+                    </div>
+
+                    <div class="results-table-container">
+                        <h3 class="subsection-title">Données prédites</h3>
+                        <div class="table-container">
+                            <table class="data-table" id="resultsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Prédiction</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="resultsTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>Smart Sales Predictor © 2025 - Propulsé par l'IA</p>
+        </div>
+    </footer>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

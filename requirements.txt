@@ -1,0 +1,18 @@
+pandas
+numpy
+matplotlib
+plotly
+streamlit
+prophet
+scikit-learn
+tensorflow>=2.10
+keras
+fastapi
+uvicorn[standard]
+pydantic
+python-multipart
+openpyxl
+joblib
+statsmodels
+ta  # si tu veux features techniques
+aiofiles
